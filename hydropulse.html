@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroPulse — Smart Irrigation Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --green-dark: #0D2B1A;
+  --green-card: #1A3D26;
+  --green-accent: #5EC26A;
+  --green-muted: #A8C5B0;
+  --green-mid: #2A5C38;
+  --white: #FFFFFF;
+  --off-white: #F4F9F5;
+  --text-muted: #6B9B7A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--green-dark);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 999;
+  padding: 1.2rem 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.4s ease;
+}
+
+nav.scrolled {
+  background: rgba(13, 43, 26, 0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(94, 194, 106, 0.15);
+  padding: 0.9rem 4rem;
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.nav-logo span { color: var(--green-accent); }
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--green-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--green-accent); }
+
+.nav-cta {
+  background: transparent;
+  border: 1.5px solid var(--green-accent);
+  color: var(--green-accent);
+  padding: 0.6rem 1.4rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+
+.nav-cta:hover {
+  background: var(--green-accent);
+  color: var(--green-dark);
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamburger span {
+  width: 26px;
+  height: 2px;
+  background: var(--white);
+  transition: all 0.3s;
+  display: block;
+}
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--green-dark);
+  z-index: 998;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+}
+
+.mobile-menu.open { display: flex; }
+
+.mobile-menu a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 2rem;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  transition: color 0.2s;
+}
+
+.mobile-menu a:hover { color: var(--green-accent); }
+
+.mobile-close {
+  position: absolute;
+  top: 1.5rem; right: 2rem;
+  font-size: 2rem;
+  cursor: pointer;
+  color: var(--green-muted);
+}
+
+/* ── SECTION LABELS ── */
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green-accent);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.section-label::before {
+  content: '';
+  width: 32px;
+  height: 1.5px;
+  background: var(--green-accent);
+  display: inline-block;
+}
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(94, 194, 106, 0.12);
+  animation: ripple 6s ease-out infinite;
+}
+
+.hero-ripple:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+.hero-ripple:nth-child(2) { width: 600px; height: 600px; animation-delay: 1.5s; }
+.hero-ripple:nth-child(3) { width: 900px; height: 900px; animation-delay: 3s; }
+.hero-ripple:nth-child(4) { width: 1200px; height: 1200px; animation-delay: 4.5s; }
+
+@keyframes ripple {
+  0% { opacity: 0.8; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(94, 194, 106, 0.12);
+  border: 1px solid rgba(94, 194, 106, 0.25);
+  border-radius: 100px;
+  padding: 0.4rem 1rem;
+  font-size: 0.78rem;
+  color: var(--green-accent);
+  font-weight: 500;
+  margin-bottom: 2rem;
+  letter-spacing: 0.06em;
+  animation: fadeDown 0.8s ease both;
+}
+
+.hero-eyebrow i { font-size: 0.7rem; }
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.9s 0.2s ease both;
+}
+
+.hero-title .accent { color: var(--green-accent); font-style: italic; }
+
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--green-muted);
+  font-weight: 300;
+  max-width: 580px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.7;
+  animation: fadeUp 0.9s 0.4s ease both;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeUp 0.9s 0.6s ease both;
+}
+
+.btn-primary {
+  background: var(--green-accent);
+  color: var(--green-dark);
+  padding: 0.9rem 2rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.25s;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+
+.btn-primary:hover { background: #7dd988; transform: translateY(-2px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  padding: 0.9rem 2rem;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  border-color: var(--green-accent);
+  color: var(--green-accent);
+  transform: translateY(-2px);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 3.5rem;
+  animation: fadeUp 0.9s 0.8s ease both;
+}
+
+.hero-stat-badge {
+  background: rgba(94, 194, 106, 0.08);
+  border: 1px solid rgba(94, 194, 106, 0.2);
+  border-radius: 8px;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.8rem;
+  color: var(--green-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-stat-badge strong { color: var(--white); }
+
+.scroll-chevron {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: bounce 2s infinite;
+  color: var(--green-muted);
+  font-size: 1.2rem;
+  z-index: 2;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ── SECTIONS ── */
+section {
+  padding: 7rem 4rem;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.section-full {
+  max-width: 100%;
+  padding: 7rem 4rem;
+}
+
+.section-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+/* ── FADE IN ANIMATION ── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-in-delay-1 { transition-delay: 0.1s; }
+.fade-in-delay-2 { transition-delay: 0.2s; }
+.fade-in-delay-3 { transition-delay: 0.3s; }
+.fade-in-delay-4 { transition-delay: 0.4s; }
+
+/* ── CRISIS SECTION ── */
+#crisis { background: var(--green-card); border-radius: 24px; margin: 0 2rem; max-width: none; }
+
+.crisis-intro {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700;
+  max-width: 700px;
+  margin-bottom: 3.5rem;
+  line-height: 1.4;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 2rem;
+  background: rgba(13, 43, 26, 0.5);
+  border-radius: 16px;
+  border: 1px solid rgba(94, 194, 106, 0.12);
+}
+
+.stat-number {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  color: var(--green-accent);
+  display: block;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--green-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.8rem;
+}
+
+.stat-desc {
+  font-size: 0.88rem;
+  color: rgba(168, 197, 176, 0.7);
+  line-height: 1.6;
+}
+
+.pull-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--white);
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 3rem;
+  line-height: 1.5;
+  padding: 2rem;
+  border-left: 3px solid var(--green-accent);
+  background: rgba(94, 194, 106, 0.05);
+  border-radius: 0 12px 12px 0;
+  text-align: left;
+}
+
+.secondary-stats {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.secondary-stat {
+  text-align: center;
+  padding: 1rem 1.5rem;
+  background: rgba(94, 194, 106, 0.06);
+  border-radius: 10px;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+}
+
+.secondary-stat strong {
+  display: block;
+  color: var(--green-accent);
+  font-size: 1.1rem;
+  margin-bottom: 0.3rem;
+}
+
+.secondary-stat span { font-size: 0.8rem; color: var(--green-muted); }
+
+/* ── FARMER REALITY ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+
+.reality-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 2rem;
+}
+
+.problem-card {
+  display: flex;
+  gap: 1.2rem;
+  padding: 1.5rem;
+  background: var(--green-card);
+  border-radius: 14px;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+  margin-bottom: 1rem;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.problem-card:hover {
+  border-color: rgba(94, 194, 106, 0.3);
+  transform: translateX(4px);
+}
+
+.problem-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(94, 194, 106, 0.12);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green-accent);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.problem-card h4 {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  font-size: 0.95rem;
+}
+
+.problem-card p {
+  font-size: 0.85rem;
+  color: var(--green-muted);
+  line-height: 1.6;
+}
+
+.farm-image-placeholder {
+  background: linear-gradient(135deg, var(--green-card) 0%, var(--green-mid) 100%);
+  border-radius: 20px;
+  height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid rgba(94, 194, 106, 0.15);
+  font-size: 4rem;
+}
+
+.farm-image-placeholder p {
+  font-size: 0.85rem;
+  color: var(--green-muted);
+  text-align: center;
+}
+
+/* ── COMPETITORS ── */
+#competitors { background: rgba(255,255,255,0.02); }
+
+.section-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.section-subheading {
+  color: var(--green-muted);
+  font-size: 1.05rem;
+  max-width: 640px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+}
+
+.competitors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.competitor-card {
+  background: var(--green-card);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+}
+
+.fatal-flaw {
+  display: inline-block;
+  background: rgba(220, 80, 80, 0.15);
+  color: #ff7070;
+  border: 1px solid rgba(220, 80, 80, 0.3);
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.competitor-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.competitor-card p {
+  font-size: 0.88rem;
+  color: var(--green-muted);
+  line-height: 1.65;
+}
+
+.bottom-callout {
+  background: linear-gradient(135deg, rgba(94, 194, 106, 0.1), rgba(94, 194, 106, 0.05));
+  border: 1px solid rgba(94, 194, 106, 0.25);
+  border-radius: 14px;
+  padding: 1.8rem 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.bottom-callout i {
+  color: var(--green-accent);
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.bottom-callout p {
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.bottom-callout strong { color: var(--green-accent); }
+
+/* ── PRODUCT ── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 4rem;
+}
+
+.feature-card {
+  background: var(--green-card);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(94, 194, 106, 0.3);
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  background: rgba(94, 194, 106, 0.12);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green-accent);
+  font-size: 1.3rem;
+  margin-bottom: 1.2rem;
+}
+
+.feature-card h3 {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.6rem;
+}
+
+.feature-card p {
+  font-size: 0.88rem;
+  color: var(--green-muted);
+  line-height: 1.65;
+}
+
+.components-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.component-card {
+  background: rgba(94, 194, 106, 0.05);
+  border: 1px solid rgba(94, 194, 106, 0.15);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.component-card h4 {
+  color: var(--green-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+}
+
+.component-card .component-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+.component-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.component-card li {
+  font-size: 0.85rem;
+  color: var(--green-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.component-card li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-accent);
+  flex-shrink: 0;
+}
+
+/* ── HOW IT WORKS ── */
+#how { background: var(--green-card); border-radius: 24px; margin: 0 2rem; max-width: none; }
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  position: relative;
+  margin-top: 3rem;
+}
+
+.process-grid::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green-accent), rgba(94,194,106,0.2));
+  z-index: 0;
+}
+
+.process-step {
+  text-align: center;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.process-number {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--green-dark);
+  border: 2px solid var(--green-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--green-accent);
+}
+
+.process-step h3 {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.6rem;
+}
+
+.process-step p {
+  font-size: 0.83rem;
+  color: var(--green-muted);
+  line-height: 1.65;
+}
+
+/* ── BUILT FOR THEM ── */
+.built-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.built-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--green-card);
+  border-radius: 14px;
+  border: 1px solid rgba(94, 194, 106, 0.08);
+  transition: border-color 0.3s;
+}
+
+.built-item:hover { border-color: rgba(94, 194, 106, 0.25); }
+
+.built-icon {
+  color: var(--green-accent);
+  font-size: 1.2rem;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.built-item h4 { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
+.built-item p { font-size: 0.83rem; color: var(--green-muted); line-height: 1.6; }
+
+/* ── PERSONAS ── */
+.personas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.persona-card {
+  border-radius: 20px;
+  padding: 2.5rem;
+}
+
+.persona-primary {
+  background: linear-gradient(135deg, #1a4d2e, #0f3320);
+  border: 1px solid rgba(94, 194, 106, 0.2);
+}
+
+.persona-secondary {
+  background: linear-gradient(135deg, #1a2d40, #0f1f2f);
+  border: 1px solid rgba(100, 160, 220, 0.2);
+}
+
+.persona-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.persona-primary .persona-tag { color: var(--green-accent); }
+.persona-secondary .persona-tag { color: #64a0dc; }
+
+.persona-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.persona-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.meta-chip {
+  background: rgba(255,255,255,0.08);
+  border-radius: 100px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.75rem;
+  color: var(--green-muted);
+}
+
+.persona-section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green-muted);
+  margin-bottom: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.persona-text {
+  font-size: 0.88rem;
+  color: rgba(168, 197, 176, 0.85);
+  line-height: 1.65;
+}
+
+.persona-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.persona-list li {
+  font-size: 0.85rem;
+  color: rgba(168, 197, 176, 0.85);
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.persona-list li::before {
+  content: '→';
+  color: var(--green-accent);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── MARKET ── */
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.market-card {
+  background: var(--green-card);
+  border-radius: 18px;
+  padding: 2.5rem;
+  border: 1px solid rgba(94, 194, 106, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.market-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--green-accent);
+}
+
+.market-card:nth-child(2)::before { background: #64a0dc; }
+.market-card:nth-child(3)::before { background: #f0a060; }
+
+.market-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--green-accent);
+  margin-bottom: 0.5rem;
+}
+
+.market-card:nth-child(2) .market-label { color: #64a0dc; }
+.market-card:nth-child(3) .market-label { color: #f0a060; }
+
+.market-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+}
+
+.market-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.market-card p {
+  font-size: 0.83rem;
+  color: var(--green-muted);
+  line-height: 1.65;
+}
+
+/* ── REVENUE ── */
+.revenue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.revenue-card {
+  background: var(--green-card);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+  text-align: center;
+}
+
+.revenue-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(94, 194, 106, 0.12);
+  border: 1px solid rgba(94, 194, 106, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green-accent);
+  font-size: 1.4rem;
+  margin: 0 auto 1.2rem;
+}
+
+.revenue-card h3 { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; }
+.revenue-card p { font-size: 0.85rem; color: var(--green-muted); line-height: 1.65; }
+
+/* ── GTM ── */
+.gtm-stages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.gtm-card {
+  background: var(--green-card);
+  border-radius: 18px;
+  padding: 2rem;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+  position: relative;
+}
+
+.gtm-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem;
+  font-weight: 900;
+  color: rgba(94, 194, 106, 0.1);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.gtm-stage-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--green-accent);
+  margin-bottom: 0.5rem;
+}
+
+.gtm-card h3 { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.8rem; }
+.gtm-card p { font-size: 0.85rem; color: var(--green-muted); line-height: 1.65; margin-bottom: 1rem; }
+
+.gtm-target {
+  background: rgba(94, 194, 106, 0.08);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--green-accent);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ── ROADMAP ── */
+#roadmap { background: var(--green-card); border-radius: 24px; margin: 0 2rem; max-width: none; }
+
+.roadmap-timeline {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-top: 3rem;
+  position: relative;
+}
+
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green-accent), rgba(94,194,106,0.1));
+}
+
+.roadmap-step {
+  padding: 0 1rem;
+  position: relative;
+}
+
+.roadmap-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--green-dark);
+  border: 2px solid var(--green-accent);
+  margin: 0 auto 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.roadmap-step:first-child .roadmap-dot {
+  background: var(--green-accent);
+}
+
+.roadmap-year {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--green-accent);
+  margin-bottom: 0.3rem;
+  text-align: center;
+}
+
+.roadmap-milestone {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-muted);
+  text-align: center;
+  margin-bottom: 0.8rem;
+}
+
+.roadmap-step p {
+  font-size: 0.8rem;
+  color: rgba(168, 197, 176, 0.7);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ── WHY NOW ── */
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.why-card {
+  background: var(--green-card);
+  border-radius: 18px;
+  padding: 2.5rem;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+}
+
+.why-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.why-card .big-stat {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--green-accent);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.why-card p { font-size: 0.88rem; color: var(--green-muted); line-height: 1.65; }
+
+.why-sub-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.why-sub-stat {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(94, 194, 106, 0.08);
+  color: var(--green-muted);
+}
+
+.why-sub-stat strong { color: var(--white); }
+
+/* ── IMPACT ── */
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.impact-card {
+  background: var(--green-card);
+  border-radius: 18px;
+  padding: 2.5rem;
+  border: 1px solid rgba(94, 194, 106, 0.1);
+  display: flex;
+  gap: 1.5rem;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.impact-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(94, 194, 106, 0.25);
+}
+
+.impact-icon-wrap {
+  width: 56px;
+  height: 56px;
+  background: rgba(94, 194, 106, 0.12);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green-accent);
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.impact-card h3 { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+.impact-card p { font-size: 0.85rem; color: var(--green-muted); line-height: 1.65; }
+
+/* ── SCHEDULE CALL / CONTACT ── */
+#contact { background: var(--green-card); border-radius: 24px; margin: 0 2rem; max-width: none; }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+
+.contact-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.contact-left p {
+  color: var(--green-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.contact-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.contact-reason {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.9rem;
+  color: var(--green-muted);
+}
+
+.contact-reason i { color: var(--green-accent); font-size: 0.85rem; }
+
+.contact-form {
+  background: rgba(13, 43, 26, 0.6);
+  border: 1px solid rgba(94, 194, 106, 0.15);
+  border-radius: 20px;
+  padding: 2.5rem;
+}
+
+.form-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.form-subtitle {
+  font-size: 0.85rem;
+  color: var(--green-muted);
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-muted);
+  margin-bottom: 0.4rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: rgba(94, 194, 106, 0.05);
+  border: 1px solid rgba(94, 194, 106, 0.15);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  transition: border-color 0.2s, background 0.2s;
+  outline: none;
+  appearance: none;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder { color: rgba(168, 197, 176, 0.4); }
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--green-accent);
+  background: rgba(94, 194, 106, 0.08);
+}
+
+.form-group select option { background: var(--green-dark); color: var(--white); }
+
+.form-group textarea { resize: vertical; min-height: 100px; }
+
+.form-submit {
+  width: 100%;
+  background: var(--green-accent);
+  color: var(--green-dark);
+  border: none;
+  padding: 1rem;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  margin-top: 0.5rem;
+  letter-spacing: 0.02em;
+}
+
+.form-submit:hover { background: #7dd988; transform: translateY(-2px); }
+.form-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.form-success {
+  text-align: center;
+  padding: 2rem;
+  display: none;
+}
+
+.form-success i {
+  font-size: 3rem;
+  color: var(--green-accent);
+  margin-bottom: 1rem;
+}
+
+.form-success h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.form-success p { color: var(--green-muted); font-size: 0.9rem; }
+
+/* ── CTA BANNER ── */
+.cta-banner {
+  text-align: center;
+  padding: 7rem 4rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.cta-banner h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.cta-banner p {
+  color: var(--green-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+}
+
+.cta-goal-row {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+}
+
+.cta-goal {
+  font-size: 0.85rem;
+  color: var(--green-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cta-goal i { color: var(--green-accent); }
+
+/* ── FOOTER ── */
+footer {
+  background: #0a1f12;
+  border-top: 1px solid rgba(94, 194, 106, 0.08);
+  padding: 3rem 4rem;
+}
+
+.footer-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--white);
+}
+
+.footer-logo span { color: var(--green-accent); }
+
+.footer-tagline {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: var(--green-muted);
+  text-decoration: none;
+  font-size: 0.83rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--green-accent); }
+
+.footer-team {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.footer-team strong { color: var(--green-muted); display: block; margin-bottom: 0.3rem; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  section { padding: 5rem 2rem; }
+  .section-full { padding: 5rem 2rem; }
+  nav { padding: 1.2rem 2rem; }
+  nav.scrolled { padding: 0.9rem 2rem; }
+  .stats-grid, .competitors-grid, .features-grid, .components-grid,
+  .market-grid, .revenue-grid, .gtm-stages, .why-grid { grid-template-columns: 1fr 1fr; }
+  .process-grid, .roadmap-timeline { grid-template-columns: 1fr 1fr; }
+  .process-grid::before, .roadmap-timeline::before { display: none; }
+  .two-col, .contact-grid, .personas-grid { grid-template-columns: 1fr; gap: 2rem; }
+  footer { padding: 2rem; }
+}
+
+@media (max-width: 768px) {
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .stats-grid, .competitors-grid, .features-grid, .components-grid,
+  .market-grid, .revenue-grid, .gtm-stages, .why-grid,
+  .impact-grid, .built-grid { grid-template-columns: 1fr; }
+  .process-grid, .roadmap-timeline { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .footer-team { text-align: center; }
+  #crisis, #how, #roadmap, #contact { margin: 0 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <span class="mobile-close" onclick="closeMobileMenu()"><i class="fas fa-times"></i></span>
+  <a href="#problem" onclick="closeMobileMenu()">Problem</a>
+  <a href="#product" onclick="closeMobileMenu()">Solution</a>
+  <a href="#how" onclick="closeMobileMenu()">How It Works</a>
+  <a href="#impact" onclick="closeMobileMenu()">Impact</a>
+  <a href="#roadmap" onclick="closeMobileMenu()">Roadmap</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Hydro<span>Pulse</span></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#product">Solution</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Schedule a Call</a>
+  <div class="hamburger" onclick="openMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-ripple"></div>
+  <div class="hero-ripple"></div>
+  <div class="hero-ripple"></div>
+  <div class="hero-ripple"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <i class="fas fa-seedling"></i>
+      Smart Irrigation Solutions
+    </div>
+    <h1 class="hero-title">
+      Smart Irrigation.<br>
+      Built for the Farmers<br>
+      <span class="accent">Everyone Else Ignores.</span>
+    </h1>
+    <p class="hero-sub">Solar-powered. Fully automated. Under $150. No internet, no literacy, no fuel required.</p>
+    <div class="hero-btns">
+      <a href="#product" class="btn-primary">See the Product</a>
+      <a href="#problem" class="btn-outline">Our Mission</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-badge"><i class="fas fa-users"></i><strong>500M</strong> Farmers Underserved</div>
+      <div class="hero-stat-badge"><i class="fas fa-dollar-sign"></i>Under <strong>$150</strong></div>
+      <div class="hero-stat-badge"><i class="fas fa-wifi"></i><strong>No</strong> Wi-Fi Needed</div>
+      <div class="hero-stat-badge"><i class="fas fa-solar-panel"></i><strong>Solar</strong> Powered</div>
+    </div>
+  </div>
+
+  <div class="scroll-chevron"><i class="fas fa-chevron-down"></i></div>
+</div>
+
+<!-- CRISIS -->
+<section id="crisis" class="section-full">
+  <div class="section-inner">
+    <div class="section-label fade-in">The Problem</div>
+    <p class="crisis-intro fade-in">28% of the entire planet cannot reliably access enough food today.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card fade-in fade-in-delay-1">
+        <span class="stat-number" data-target="2.3" data-suffix="B">0</span>
+        <div class="stat-label">People Experience Food Insecurity</div>
+        <p class="stat-desc">People experiencing moderate or severe food insecurity in 2024, 336 million more than before the pandemic. <em>(FAO/UNICEF SOFI 2025)</em></p>
+      </div>
+      <div class="stat-card fade-in fade-in-delay-2">
+        <span class="stat-number" data-target="1" data-prefix="1 in " data-suffix="">5</span>
+        <div class="stat-label">People in Africa Face Hunger</div>
+        <p class="stat-desc">Africa crossed 20% undernourishment for the first time in 2024 — a number still growing. <em>(FAO SOFI 2025)</em></p>
+      </div>
+      <div class="stat-card fade-in fade-in-delay-3">
+        <span class="stat-number" data-target="512" data-suffix="M">0</span>
+        <div class="stat-label">Projected Hunger in Africa by 2030</div>
+        <p class="stat-desc">The projected number of hungry people in Africa by 2030 — around 60% of the population. <em>(FAO SOFI 2025)</em></p>
+      </div>
+    </div>
+
+    <div class="pull-quote fade-in">
+      "The farmers growing our food are the same ones going hungry — all because of a broken irrigation system."
+    </div>
+
+    <div class="secondary-stats fade-in">
+      <div class="secondary-stat">
+        <strong>+683M</strong>
+        <span>More food insecure than 2015 — the year the world pledged Zero Hunger by 2030</span>
+      </div>
+      <div class="secondary-stat">
+        <strong>330M</strong>
+        <span>Pushed into food insecurity by COVID-19 in a single year</span>
+      </div>
+      <div class="secondary-stat">
+        <strong>20%+</strong>
+        <span>African undernourishment — crossed for the first time in history in 2024</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FARMER REALITY -->
+<section id="problem">
+  <div class="section-label fade-in">Farmer Reality</div>
+  <div class="two-col">
+    <div>
+      <h2 class="reality-heading fade-in">Small farms waste water and labor because they have no better option.</h2>
+      <div class="problem-card fade-in">
+        <div class="problem-icon"><i class="fas fa-clock"></i></div>
+        <div>
+          <h4>Labor</h4>
+          <p>Instead of harvesting and tending livestock, smallholders spend <strong>2–3 hours per day</strong> on manual watering. For subsistence farmers, time is survival.</p>
+        </div>
+      </div>
+      <div class="problem-card fade-in fade-in-delay-1">
+        <div class="problem-icon"><i class="fas fa-gas-pump"></i></div>
+        <div>
+          <h4>Cost</h4>
+          <p>Farmers in developing countries spend upwards of <strong>40% of their income</strong> on costly diesel-powered pumps. That's nearly half a livelihood gone to unaffordable fuel.</p>
+        </div>
+      </div>
+      <div class="problem-card fade-in fade-in-delay-2">
+        <div class="problem-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div>
+          <h4>Soil Damage</h4>
+          <p>"Flood and pray" irrigation causes salt to build up in the soil. This has silently <strong>destroyed farmland the size of Egypt</strong> — land that will never recover.</p>
+        </div>
+      </div>
+    </div>
+    <div class="farm-image-placeholder fade-in">
+      <span>🌱</span>
+      <p>Smallholder farmers in Sub-Saharan Africa,<br>the Caribbean & Southeast Asia</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITORS -->
+<section id="competitors">
+  <div class="section-label fade-in">The Gap</div>
+  <h2 class="section-heading fade-in">Why Everything Else Falls Short</h2>
+  <p class="section-subheading fade-in">The smart irrigation market exists — but every solution is limited to wealthy, connected, literate farmers in developed nations. The 500 million smallholders who need it most are marginalized.</p>
+
+  <div class="competitors-grid">
+    <div class="competitor-card fade-in">
+      <div class="fatal-flaw">Fatal Flaw</div>
+      <div class="competitor-name">Teralytic</div>
+      <p>Costly probes with mandatory subscriptions. Built solely for U.S. precision agriculture. Completely unaffordable for a farmer earning $5/day.</p>
+    </div>
+    <div class="competitor-card fade-in fade-in-delay-1">
+      <div class="fatal-flaw">Fatal Flaw</div>
+      <div class="competitor-name">IRROMETER</div>
+      <p>Technical devices with zero automation. Effective use depends on the user's literacy; fails regularly in harsh, remote field conditions.</p>
+    </div>
+    <div class="competitor-card fade-in fade-in-delay-2">
+      <div class="fatal-flaw">Fatal Flaw</div>
+      <div class="competitor-name">Yieryi Sensors</div>
+      <p>Cheap sensor hardware but no automation whatsoever. Farmers are still forced to manually operate the pump every single time.</p>
+    </div>
+  </div>
+
+  <div class="bottom-callout fade-in">
+    <i class="fas fa-exclamation-circle"></i>
+    <p><strong>No competitor offers solar-powered, offline, automated irrigation under $150.</strong> Every existing option is either too expensive, too complex, or too incomplete for the 500 million smallholder farmers who need smart irrigation most.</p>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section id="product">
+  <div class="section-label fade-in">The Solution</div>
+  <h2 class="section-heading fade-in">Introducing HydroPulse</h2>
+  <p class="section-subheading fade-in">A solar-powered, automated irrigation system that makes agriculture precise — regardless of income, language, or location.</p>
+
+  <div class="features-grid">
+    <div class="feature-card fade-in">
+      <div class="feature-icon"><i class="fas fa-solar-panel"></i></div>
+      <h3>Solar Powered</h3>
+      <p>Continuous off-grid energy. Effectively no fuel costs, no utility bills, no dependency on infrastructure that doesn't exist.</p>
+    </div>
+    <div class="feature-card fade-in fade-in-delay-1">
+      <div class="feature-icon"><i class="fas fa-broadcast-tower"></i></div>
+      <h3>433 MHz Radio</h3>
+      <p>Long-range, hand-held radio control up to 1 km. Zero cellular or Wi-Fi dependency. Works anywhere on Earth.</p>
+    </div>
+    <div class="feature-card fade-in fade-in-delay-2">
+      <div class="feature-icon"><i class="fas fa-globe"></i></div>
+      <h3>No Internet Required</h3>
+      <p>Fully autonomous operation in the most remote, offline regions on Earth. No signal, no problem.</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:1.5rem;" class="fade-in">The HydroPulse System</h3>
+  <div class="components-grid">
+    <div class="component-card fade-in">
+      <h4>Field Unit</h4>
+      <div class="component-sub">The brain of the operation</div>
+      <ul>
+        <li>Solar charge controller</li>
+        <li>18650 Li-ion battery pack</li>
+        <li>Low-power microcontroller</li>
+        <li>433 MHz radio receiver</li>
+        <li>OLED display</li>
+        <li>Green / Yellow / Red LED indicators</li>
+        <li>Speaker for dry soil alerts</li>
+      </ul>
+    </div>
+    <div class="component-card fade-in fade-in-delay-1">
+      <h4>Soil Probe</h4>
+      <div class="component-sub">Inserted 20–30 cm below surface</div>
+      <ul>
+        <li>Volumetric moisture measurer</li>
+        <li>pH sensor for soil health</li>
+        <li>Corrosion-resistant stainless steel probes</li>
+        <li>Reads every 60 minutes automatically</li>
+      </ul>
+    </div>
+    <div class="component-card fade-in fade-in-delay-2">
+      <h4>Handheld Radio Remote</h4>
+      <div class="component-sub">Multilingual farmer control interface</div>
+      <ul>
+        <li>Single-button START IRRIGATION</li>
+        <li>1 km range, no Wi-Fi needed</li>
+        <li>Multilingual display support</li>
+        <li>Built for low-literacy users</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section-full">
+  <div class="section-inner">
+    <div class="section-label fade-in">How It Works</div>
+    <h2 class="section-heading fade-in">A Closed-Loop System</h2>
+    <p class="section-subheading fade-in">HydroPulse removes the need for human intervention entirely. Set it up once, and it runs itself.</p>
+
+    <div class="process-grid">
+      <div class="process-step fade-in">
+        <div class="process-number">1</div>
+        <h3>Sense</h3>
+        <p>Every 60 minutes, the soil probe at 20–30 cm reads volumetric water content and pH levels.</p>
+      </div>
+      <div class="process-step fade-in fade-in-delay-1">
+        <div class="process-number">2</div>
+        <h3>Decide</h3>
+        <p>Data processed instantly. Green/Yellow/Red LED and OLED display show soil status. Audible alarm if critical thresholds are met.</p>
+      </div>
+      <div class="process-step fade-in fade-in-delay-2">
+        <div class="process-number">3</div>
+        <h3>Act</h3>
+        <p>Solenoid valve opens automatically when moisture drops below threshold — or manually triggered via 433 MHz handheld remote.</p>
+      </div>
+      <div class="process-step fade-in fade-in-delay-3">
+        <div class="process-number">4</div>
+        <h3>Recharge</h3>
+        <p>Solar panel continuously charges the Li-ion battery. No downtime, no fuel runs, no maintenance cycles.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILT FOR THEM -->
+<section id="features">
+  <div class="section-label fade-in">Built for Them</div>
+  <h2 class="section-heading fade-in">Designed for the Farmers Everyone Else Forgot</h2>
+  <div class="built-grid" style="margin-top:2.5rem;">
+    <div class="built-item fade-in">
+      <i class="fas fa-wifi built-icon" style="text-decoration:line-through"></i>
+      <div><h4>No Internet Required</h4><p>HydroPulse works anywhere on Earth. No Wi-Fi or Cellular Network necessary.</p></div>
+    </div>
+    <div class="built-item fade-in fade-in-delay-1">
+      <i class="fas fa-bell built-icon"></i>
+      <div><h4>pH + Moisture Alarm</h4><p>Audible alert and color LED when soil enters danger zones — instant, clear feedback.</p></div>
+    </div>
+    <div class="built-item fade-in fade-in-delay-2">
+      <i class="fas fa-book-open built-icon"></i>
+      <div><h4>Visual Handbook Included</h4><p>Color-coded, picture-based setup guide. Fully usable without literacy in any language.</p></div>
+    </div>
+    <div class="built-item fade-in fade-in-delay-3">
+      <i class="fas fa-th-large built-icon"></i>
+      <div><h4>Modular Per-Zone Design</h4><p>No full system replacement needed — farmers expand the system as their farm grows.</p></div>
+    </div>
+    <div class="built-item fade-in">
+      <i class="fas fa-tint built-icon"></i>
+      <div><h4>Drip or Hose Compatible</h4><p>Works with existing pipe infrastructure. No costly re-piping required.</p></div>
+    </div>
+    <div class="built-item fade-in fade-in-delay-1">
+      <i class="fas fa-sun built-icon"></i>
+      <div><h4>Fully Off-Grid</h4><p>Solar-powered lithium battery. No fuel, no electricity bill, no utility dependency — indefinite runtime.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONAS -->
+<section id="personas">
+  <div class="section-label fade-in">Who We Serve</div>
+  <h2 class="section-heading fade-in">Real People. Real Stakes.</h2>
+  <div class="personas-grid" style="margin-top:2.5rem;">
+    <div class="persona-card persona-primary fade-in">
+      <div class="persona-tag">Primary Persona</div>
+      <div class="persona-name">Jean-Pierre</div>
+      <div class="persona-meta">
+        <span class="meta-chip">📍 Jacmel, Haiti</span>
+        <span class="meta-chip">Age 38</span>
+        <span class="meta-chip">2-acre farm</span>
+        <span class="meta-chip">$4–5/day</span>
+        <span class="meta-chip">No smartphone</span>
+        <span class="meta-chip">Limited literacy</span>
+      </div>
+      <div class="persona-section-title">Current Situation</div>
+      <p class="persona-text">Spends 2 hours per day manually watering cassava and plantain crops. Lost 30% of last season's harvest due to inconsistent irrigation. Has no tools to measure soil health.</p>
+      <div class="persona-section-title">Pain Points</div>
+      <ul class="persona-list">
+        <li>Manual labor takes critical time away from harvesting</li>
+        <li>Significant water wasted with "flood and pray" method</li>
+        <li>Unpredictable crop yield each season</li>
+        <li>Cannot afford expensive alternatives</li>
+      </ul>
+      <div class="persona-section-title">Buying Behavior</div>
+      <p class="persona-text">Trusts word-of-mouth from neighbors and co-op leaders. Requires seeing a tool work effectively before purchase.</p>
+    </div>
+    <div class="persona-card persona-secondary fade-in fade-in-delay-1">
+      <div class="persona-tag">Secondary Persona</div>
+      <div class="persona-name">NGO Agricultural Program Officer</div>
+      <div class="persona-meta">
+        <span class="meta-chip">🌍 Developing Nations</span>
+        <span class="meta-chip">Bulk buyer</span>
+        <span class="meta-chip">50–200 farms</span>
+      </div>
+      <div class="persona-section-title">Role</div>
+      <p class="persona-text">Responsible for agricultural development programs in developing nations. Purchases in bulk for field distribution across 50–200 farms per deployment cycle.</p>
+      <div class="persona-section-title">Key Needs</div>
+      <ul class="persona-list">
+        <li>Clear, proven ROI data for donor reporting</li>
+        <li>Device durability and reliability in harsh conditions</li>
+        <li>Easy training for low-literacy, large farmer populations</li>
+        <li>Multilingual support materials and interfaces</li>
+        <li>Mass distribution and logistics support</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+  <div class="section-label fade-in">The Market</div>
+  <h2 class="section-heading fade-in">A Massive, Underserved Market</h2>
+  <p class="section-subheading fade-in">Growing at 18.3% CAGR — and the farmers who need it most aren't being served by anyone.</p>
+
+  <div class="market-grid">
+    <div class="market-card fade-in">
+      <div class="market-label">TAM</div>
+      <div class="market-value">$2.96B</div>
+      <div class="market-title">Total Addressable Market</div>
+      <p>Global smart irrigation + soil health indicator market (2026), growing at 18.3% CAGR through 2033. <em>Source: Mordor Intelligence</em></p>
+    </div>
+    <div class="market-card fade-in fade-in-delay-1">
+      <div class="market-label">SAM</div>
+      <div class="market-value">$600M</div>
+      <div class="market-title">Serviceable Addressable Market</div>
+      <p>Developing-world agricultural irrigation. Asia-Pacific is the fastest-growing region at 16.4% CAGR.</p>
+    </div>
+    <div class="market-card fade-in fade-in-delay-2">
+      <div class="market-label">SOM</div>
+      <div class="market-value">$1.5M</div>
+      <div class="market-title">3-Year Obtainable Target</div>
+      <p><strong>Year 1:</strong> $75K · 500 pilot units<br><strong>Year 2:</strong> $525K · 3,500 units via NGO partners<br><strong>Year 3:</strong> $1.5M · 10,000 units across 3 regions</p>
+    </div>
+  </div>
+</section>
+
+<!-- REVENUE -->
+<section id="revenue">
+  <div class="section-label fade-in">Business Model</div>
+  <h2 class="section-heading fade-in">Three Revenue Streams. One Durable Business.</h2>
+
+  <div class="revenue-grid" style="margin-top:2.5rem;">
+    <div class="revenue-card fade-in">
+      <div class="revenue-icon"><i class="fas fa-box"></i></div>
+      <h3>Hardware Sales</h3>
+      <p>Unit sales via B2G-subsidized pilots, NGO bulk orders, and direct-to-consumer channels. <strong>$150 per unit.</strong></p>
+    </div>
+    <div class="revenue-card fade-in fade-in-delay-1">
+      <div class="revenue-icon"><i class="fas fa-sync"></i></div>
+      <h3>Replacement Parts</h3>
+      <p>Soil probes degrade annually, generating <strong>$20–30 recurring revenue</strong> per unit per year without any additional acquisition cost.</p>
+    </div>
+    <div class="revenue-card fade-in fade-in-delay-2">
+      <div class="revenue-icon"><i class="fas fa-database"></i></div>
+      <h3>Future: Data Licensing</h3>
+      <p>Soil health data licensed to agricultural ministries <strong>(farmer opt-in only)</strong> — a scalable upside as deployment grows.</p>
+    </div>
+  </div>
+
+  <div class="bottom-callout fade-in">
+    <i class="fas fa-chart-line"></i>
+    <p>Solar irrigation reduces operational costs up to <strong>50% vs. diesel</strong>, making HydroPulse's $150 price point highly competitive against the 40% of income currently lost to fuel. <em>Source: IRENA (2023)</em></p>
+  </div>
+</section>
+
+<!-- GO TO MARKET -->
+<section id="gtm">
+  <div class="section-label fade-in">Go to Market</div>
+  <h2 class="section-heading fade-in">We Distribute Through Partners Already Solving Food Insecurity</h2>
+
+  <div class="gtm-stages" style="margin-top:2.5rem;">
+    <div class="gtm-card fade-in">
+      <div class="gtm-number">01</div>
+      <div class="gtm-stage-label">Months 1–3</div>
+      <h3>B2G Subsidized Pilots</h3>
+      <p>Partner with agricultural ministries in Guadeloupe, Montserrat, and St. Lucia. Government subsidizes 80% of unit cost. Distribution through official agricultural sectors.</p>
+      <div class="gtm-target"><i class="fas fa-bullseye"></i> 500 units deployed</div>
+    </div>
+    <div class="gtm-card fade-in fade-in-delay-1">
+      <div class="gtm-number">02</div>
+      <div class="gtm-stage-label">Months 4–12</div>
+      <h3>NGO Scale</h3>
+      <p>Distribute through One Acre Fund, Heifer International, Farm Africa, and Mercy Corps. Regions: East Africa, Southeast Asia, South America.</p>
+      <div class="gtm-target"><i class="fas fa-bullseye"></i> 3,500 units across 3 countries</div>
+    </div>
+    <div class="gtm-card fade-in fade-in-delay-2">
+      <div class="gtm-number">03</div>
+      <div class="gtm-stage-label">Year 2+</div>
+      <h3>Government Partnerships</h3>
+      <p>FAO procurement strategy. Regional manufacturing to reduce import costs. Local technician networks for in-country support and rural workforce development.</p>
+      <div class="gtm-target"><i class="fas fa-bullseye"></i> 10,000+ units across 3 regions</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" class="section-full">
+  <div class="section-inner">
+    <div class="section-label fade-in">Roadmap</div>
+    <h2 class="section-heading fade-in">Road to 50,000 Farmers</h2>
+    <p class="section-subheading fade-in">Our long-term vision: a food insecurity solution deployed across 15 countries by 2031.</p>
+
+    <div class="roadmap-timeline">
+      <div class="roadmap-step fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-year">2026</div>
+        <div class="roadmap-milestone">Present</div>
+        <p>MVP launch, patent filing, B2G pilot across 3 Caribbean islands. Target: <strong>500 units.</strong></p>
+      </div>
+      <div class="roadmap-step fade-in fade-in-delay-1">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-year">2027</div>
+        <div class="roadmap-milestone">Validate</div>
+        <p>Pilot data published. One Acre Fund + Mercy Corps partnerships. <strong>3,500 units</strong> across 3 countries.</p>
+      </div>
+      <div class="roadmap-step fade-in fade-in-delay-2">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-year">2028</div>
+        <div class="roadmap-milestone">Scale</div>
+        <p>Regional manufacturing licensing. <strong>10,000 units.</strong> Unit economics at break-even.</p>
+      </div>
+      <div class="roadmap-step fade-in fade-in-delay-3">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-year">2029</div>
+        <div class="roadmap-milestone">Expand</div>
+        <p>Soil nutrient sensing added. Government procurement contracts. <strong>25,000 units</strong> across 8 countries.</p>
+      </div>
+      <div class="roadmap-step fade-in fade-in-delay-4">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-year">2030–31</div>
+        <div class="roadmap-milestone">Lead</div>
+        <p><strong>50,000+ units</strong> across 15 countries. Durable revenue from parts + data licensing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section id="why">
+  <div class="section-label fade-in">Why Now</div>
+  <h2 class="section-heading fade-in">Three Forces Converging</h2>
+
+  <div class="why-grid" style="margin-top:2.5rem;">
+    <div class="why-card fade-in">
+      <h3>Solar Cost Collapse</h3>
+      <span class="big-stat">89%</span>
+      <p>Solar PV costs dropped 89% since 2010 — making off-grid irrigation viable at under $150/unit for the first time in history.</p>
+    </div>
+    <div class="why-card fade-in fade-in-delay-1">
+      <h3>Market Accelerating</h3>
+      <span class="big-stat">12.5%</span>
+      <p>Global smart irrigation surging from $2.5B to $6.2B CAGR. African solar irrigation is the fastest-growing segment at 14.2% CAGR.</p>
+      <div class="why-sub-stats">
+        <div class="why-sub-stat"><span>Smart irrigation TAM (2033)</span><strong>$6.2B</strong></div>
+        <div class="why-sub-stat"><span>Africa solar irrigation CAGR</span><strong>14.2%</strong></div>
+      </div>
+    </div>
+    <div class="why-card fade-in fade-in-delay-2">
+      <h3>The Crisis Is Worsening</h3>
+      <div class="why-sub-stats" style="margin-top:0.5rem;">
+        <div class="why-sub-stat"><span>Irrigation demand increase by 2050</span><strong>+16%</strong></div>
+        <div class="why-sub-stat"><span>African land irrigated</span><strong>6%</strong></div>
+        <div class="why-sub-stat"><span>vs. Asia irrigated land</span><strong>37%</strong></div>
+        <div class="why-sub-stat"><span>Annual funding gap for smallholders</span><strong>$170B</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="section-label fade-in">Our Impact</div>
+  <h2 class="section-heading fade-in">Optimal Production. Sustainable by Design.</h2>
+
+  <div class="impact-grid" style="margin-top:2.5rem;">
+    <div class="impact-card fade-in">
+      <div class="impact-icon-wrap"><i class="fas fa-seedling"></i></div>
+      <div>
+        <h3>Resilient Food Systems</h3>
+        <p>Early soil monitoring helps farmers identify yield loss before it happens. With climate shocks and soil degradation, HydroPulse supports irrigation, input use, and management to protect harvests.</p>
+      </div>
+    </div>
+    <div class="impact-card fade-in fade-in-delay-1">
+      <div class="impact-icon-wrap"><i class="fas fa-solar-panel"></i></div>
+      <div>
+        <h3>Affordable Clean Infrastructure</h3>
+        <p>Solar-powered, repairable design lowers operating costs and supports deployment in underserved markets. Climate-smart agriculture that actually works for people earning $5/day.</p>
+      </div>
+    </div>
+    <div class="impact-card fade-in fade-in-delay-2">
+      <div class="impact-icon-wrap"><i class="fas fa-tools"></i></div>
+      <div>
+        <h3>Local Jobs & Skills</h3>
+        <p>Maintenance and service delivered through local networks, strengthening regional technical capacity. Agriculture remains a primary source of income in developing nations — HydroPulse makes that livelihood more secure.</p>
+      </div>
+    </div>
+    <div class="impact-card fade-in fade-in-delay-3">
+      <div class="impact-icon-wrap"><i class="fas fa-handshake"></i></div>
+      <div>
+        <h3>Community-Led Ownership</h3>
+        <p>Regional licensing and local ownership improve adoption, durability, and long-term value retention. The World Bank emphasizes that engaging local stakeholders reduces dependency and builds lasting food-security infrastructure.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / SCHEDULE CALL -->
+<section id="contact" class="section-full">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-left">
+        <div class="section-label fade-in">Get In Touch</div>
+        <h2 class="fade-in">Schedule a Call with the HydroPulse Team</h2>
+        <p class="fade-in">Whether you're an investor, NGO partner, agricultural ministry, or researcher — we'd love to talk. Fill out the form and we'll get back to you within 48 hours.</p>
+        <div class="contact-reasons fade-in">
+          <div class="contact-reason"><i class="fas fa-check-circle"></i> Partnership & distribution opportunities</div>
+          <div class="contact-reason"><i class="fas fa-check-circle"></i> Investor relations & funding discussions</div>
+          <div class="contact-reason"><i class="fas fa-check-circle"></i> Pilot program inquiries</div>
+          <div class="contact-reason"><i class="fas fa-check-circle"></i> NGO bulk order pricing</div>
+          <div class="contact-reason"><i class="fas fa-check-circle"></i> Government procurement questions</div>
+          <div class="contact-reason"><i class="fas fa-check-circle"></i> General questions about HydroPulse</div>
+        </div>
+      </div>
+
+      <div class="fade-in fade-in-delay-1">
+        <div class="contact-form">
+          <div class="form-title">Book a 30-Minute Call</div>
+          <div class="form-subtitle">We respond within 48 hours · optiformhq@gmail.com</div>
+
+          <!-- Formspree form — replace YOUR_FORM_ID with your actual Formspree endpoint -->
+          <form id="contactForm" action="https://formspree.io/f/xpwzybkg" method="POST">
+            <input type="hidden" name="_subject" value="HydroPulse — Call Request">
+            <input type="hidden" name="_replyto" value="">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name *</label>
+                <input type="text" name="first_name" placeholder="Jean" required>
+              </div>
+              <div class="form-group">
+                <label>Last Name *</label>
+                <input type="text" name="last_name" placeholder="Pierre" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" name="email" placeholder="you@organization.org" required>
+            </div>
+
+            <div class="form-group">
+              <label>Organization / Company</label>
+              <input type="text" name="organization" placeholder="One Acre Fund, Ministry of Agriculture, etc.">
+            </div>
+
+            <div class="form-group">
+              <label>I am a... *</label>
+              <select name="type" required>
+                <option value="" disabled selected>Select your role</option>
+                <option value="investor">Investor</option>
+                <option value="ngo">NGO / Aid Organization</option>
+                <option value="government">Government / Ministry</option>
+                <option value="researcher">Researcher / Academic</option>
+                <option value="farmer_coop">Farmer / Cooperative</option>
+                <option value="media">Media / Press</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Preferred Call Time</label>
+              <select name="preferred_time">
+                <option value="" disabled selected>Select a time slot</option>
+                <option value="morning_est">Morning (9am–12pm EST)</option>
+                <option value="afternoon_est">Afternoon (12pm–5pm EST)</option>
+                <option value="evening_est">Evening (5pm–8pm EST)</option>
+                <option value="flexible">I'm flexible — you choose</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Message *</label>
+              <textarea name="message" placeholder="Tell us about your interest in HydroPulse — what questions do you have? What are you hoping to discuss?" required></textarea>
+            </div>
+
+            <button type="submit" class="form-submit" id="submitBtn">
+              <i class="fas fa-calendar-check"></i> Schedule My Call
+            </button>
+          </form>
+
+          <div class="form-success" id="formSuccess">
+            <i class="fas fa-check-circle"></i>
+            <h3>You're booked!</h3>
+            <p>Thanks for reaching out. The HydroPulse team will email you within 48 hours to confirm your call time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div class="section-label fade-in" style="justify-content:center;">Our Vision</div>
+  <h2 class="fade-in">The technology exists.<br>The market is underserved.<br>The urgency is <em style="color:var(--green-accent)">real.</em></h2>
+  <p class="fade-in">HydroPulse is the only solution that combines solar power, offline automation, and sub-$150 pricing — built from the ground up for the farmers who need it most.</p>
+  <div class="hero-btns fade-in">
+    <a href="#contact" class="btn-primary">Partner With Us</a>
+    <a href="#product" class="btn-outline">See the Product</a>
+  </div>
+  <div class="cta-goal-row fade-in">
+    <div class="cta-goal"><i class="fas fa-users"></i> 50,000 farmers by 2030</div>
+    <div class="cta-goal"><i class="fas fa-globe-africa"></i> 15 countries</div>
+    <div class="cta-goal"><i class="fas fa-chart-bar"></i> 3 revenue streams</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Hydro<span>Pulse</span></div>
+      <div class="footer-tagline">Smart Irrigation Solutions · Built for Every Farmer</div>
+    </div>
+    <div class="footer-links">
+      <a href="#problem">Problem</a>
+      <a href="#product">Solution</a>
+      <a href="#how">How It Works</a>
+      <a href="#impact">Impact</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="footer-team">
+      <strong>The Team</strong>
+      Kayden Trostinsky · Ibrahim Hashmi<br>Marvens Celius · Aiden Chen
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── NAVBAR SCROLL ──
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── MOBILE MENU ──
+function openMobileMenu() {
+  document.getElementById('mobileMenu').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── INTERSECTION OBSERVER (fade-in) ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ── STAT COUNTER ANIMATION ──
+const statObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const prefix = el.dataset.prefix || '';
+      const duration = 2000;
+      const start = performance.now();
+      const isDecimal = target % 1 !== 0;
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = eased * target;
+        el.textContent = prefix + (isDecimal ? val.toFixed(1) : Math.floor(val)) + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+      statObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-target]').forEach(el => statObserver.observe(el));
+
+// ── FORM SUBMISSION ──
+const form = document.getElementById('contactForm');
+const submitBtn = document.getElementById('submitBtn');
+const formSuccess = document.getElementById('formSuccess');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+  try {
+    const formData = new FormData(form);
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (response.ok) {
+      form.style.display = 'none';
+      formSuccess.style.display = 'block';
+    } else {
+      throw new Error('Form submission failed');
+    }
+  } catch (err) {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="fas fa-calendar-check"></i> Schedule My Call';
+    alert('Something went wrong. Please email us directly at optiformhq@gmail.com');
+  }
+});
+</script>
+</body>
+</html>
